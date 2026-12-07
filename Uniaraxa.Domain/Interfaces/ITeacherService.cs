@@ -1,5 +1,4 @@
 using Uniaraxa.Domain.Entities;
-
 namespace Uniaraxa.Domain.Interfaces;
 
 public interface ITeacherService

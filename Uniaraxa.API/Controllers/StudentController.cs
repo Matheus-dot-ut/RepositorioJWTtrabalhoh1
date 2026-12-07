@@ -4,7 +4,7 @@ using Uniaraxa.Service.Services;
 
 namespace Uniaraxa.API.Controllers
 {
-    public class StudentController : ControllerBase
+    public class StudentController: ControllerBase
     {
         private readonly IStudentService _studentService;
 
@@ -14,41 +14,42 @@ namespace Uniaraxa.API.Controllers
             
         }
 
+
         [HttpGet]
-        [Route("api/students")]
-        public IActionResult ObterTodos()
+        [Route("api/student")]
+        public IActionResult GetAllStudents()
         {
             var students = _studentService.GetAllStudents();
             if(students is null || !students.Any())
             {
-                return NotFound("No students found");
+                return NotFound("No students found.");
             }
             return Ok(students);
         }
 
         [HttpGet]
-        [Route("api/students/{id}")]
-        public IActionResult ObterPorId(int id)
+        [Route("api/student/{id}")]
+        public IActionResult GetStudentById(int id)
         {
-            var students = _studentService.GetStudentById(id);
-            if(students is null)
+            var student = _studentService.GetStudentById(id);
+            if(student is null)
             {
-                return NotFound("No students found");
+                return NotFound("Student not found.");
             }
-            return Ok(students);
+            return Ok(student);
         }
 
         [HttpPost]
-        [Route("api/students")]
-        public IActionResult Criar([FromBody] Student student)
+        [Route("api/student")]
+        public IActionResult AddStudent([FromBody] Student student)
         {
             _studentService.AddStudent(student);
-            return CreatedAtAction(nameof(ObterPorId), new { id = student.Id }, student);
+            return CreatedAtAction(nameof(GetStudentById), new { id = student.Id }
+            , student);
         }
-
         [HttpDelete]
-        [Route("api/students/{id}")]
-        public IActionResult Excluir(int id)
+        [Route("api/student/{id}")]
+        public IActionResult DeleteStudent(int id)
         {
             _studentService.DeleteStudent(id);
             return NoContent();

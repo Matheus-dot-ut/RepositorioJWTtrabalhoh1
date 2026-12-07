@@ -5,39 +5,39 @@ namespace Uniaraxa.Service;
 
 public class TeacherService : ITeacherService
 {
-    private readonly ITeacherRepository _repository;
+    private readonly ITeacherRepository repository;
 
     public TeacherService(ITeacherRepository repository)
     {
-        _repository = repository;
+        this.repository = repository;
     }
 
     public Teacher Inserir(Teacher teacher)
     {
-        Validar(teacher);
-        return _repository.Inserir(teacher);
+        return repository.Inserir(teacher);
     }
 
     public bool Atualizar(int id, Teacher teacher)
     {
-        Validar(teacher);
+        if (repository.BuscarPorId(id) is null)
+            return false;
+
         teacher.Id = id;
-        return _repository.Atualizar(teacher);
+        return repository.Atualizar(teacher);
     }
 
-    public IEnumerable<Teacher> ListarTodos() => _repository.ListarTodos();
-
-    public Teacher? BuscarPorId(int id) => _repository.BuscarPorId(id);
-
-    public bool Remover(int id) => _repository.Remover(id);
-
-    private static void Validar(Teacher teacher)
+    public IEnumerable<Teacher> ListarTodos()
     {
-        if (string.IsNullOrWhiteSpace(teacher.Name))
-            throw new ArgumentException("O nome é obrigatório.");
-        if (string.IsNullOrWhiteSpace(teacher.EMail))
-            throw new ArgumentException("O e-mail é obrigatório.");
-        if (teacher.DataAdmissao > DateTime.Today)
-            throw new ArgumentException("A data de admissão não pode ser futura.");
+        return repository.ListarTodos();
+    }
+
+    public Teacher? BuscarPorId(int id)
+    {
+        return repository.BuscarPorId(id);
+    }
+
+    public bool Remover(int id)
+    {
+        return repository.Remover(id);
     }
 }

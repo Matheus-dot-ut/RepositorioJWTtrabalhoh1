@@ -1,17 +1,32 @@
+using Microsoft.EntityFrameworkCore;
+using Uniaraxa.Domain.Interfaces;
+using Uniaraxa.Infra.Data;
+using Uniaraxa.Infra.Repositories;
+using Uniaraxa.Service;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    throw new InvalidOperationException(
+        "A connection string 'DefaultConnection' não foi configurada.");
+}
+
+// TEACHER
+builder.Services.AddScoped<ITeacherRepository, TeacherRepository>();
+builder.Services.AddScoped<ITeacherService, TeacherService>();
 
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection")));
 
 var app = builder.Build();
 
-builder.Services.AddSingleton<Uniaraxa.Domain.Interfaces.ITeacherRepository, Uniaraxa.Infra.Repositories.TeacherRepository>();
-builder.Services.AddScoped<Uniaraxa.Domain.Interfaces.ITeacherService, Uniaraxa.Service.TeacherService>();
-
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
